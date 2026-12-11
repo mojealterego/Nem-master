@@ -59,7 +59,7 @@ def main() -> int:
     if test_program.is_file():
         test_text = test_program.read_text(encoding="utf-8")
         cases = re.findall(r'^\s*\(".*?", \(\) =>', test_text, flags=re.MULTILINE)
-        require(len(cases) >= 28, f"Expected at least 28 domain test cases, found {len(cases)}")
+        require(len(cases) >= 46, f"Expected at least 46 domain test cases, found {len(cases)}")
         for invariant in ("long.MaxValue", "int.MaxValue", "ArgumentException", "TryConsumeEnergy",
                           "TryUnlockNextWorld", "outcome copies supplied slots"):
             require(invariant in test_text, f"Missing critical domain test invariant: {invariant}")
