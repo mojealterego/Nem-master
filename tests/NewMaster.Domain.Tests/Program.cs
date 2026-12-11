@@ -35,6 +35,9 @@ var tests = new (string Name, Action Run)[]
     ("negative coin outcome is rejected", () => Throws<ArgumentOutOfRangeException>(() => new SpinOutcome(new[] { "A", "B", "C" }, SpinOutcomeType.Coins, coins: -1))),
     ("negative energy outcome is rejected", () => Throws<ArgumentOutOfRangeException>(() => new SpinOutcome(new[] { "A", "B", "C" }, SpinOutcomeType.Energy, energy: -1))),
     ("negative village progress outcome is rejected", () => Throws<ArgumentOutOfRangeException>(() => new SpinOutcome(new[] { "A", "B", "C" }, SpinOutcomeType.VillageProgress, villageProgress: -1))),
+    ("null outcome slots are rejected", () => Throws<ArgumentNullException>(() => new SpinOutcome(null!, SpinOutcomeType.Nothing))),
+    ("wrong outcome slot count is rejected", () => Throws<ArgumentException>(() => new SpinOutcome(new[] { "A", "B" }, SpinOutcomeType.Nothing))),
+    ("blank outcome symbol is rejected", () => Throws<ArgumentException>(() => new SpinOutcome(new[] { "A", " ", "B" }, SpinOutcomeType.Nothing))),
     ("coin spending is atomic on insufficient balance", () => {
         var state = new PlayerGameState(coins: 99);
         False(new EconomyService().TrySpendCoins(state, 100));
@@ -108,6 +111,8 @@ var tests = new (string Name, Action Run)[]
         new WorldDefinition(1, "First", 0, 100),
         new WorldDefinition(1, "Duplicate", 0, 100)
     }))),
+    ("null world catalog source is rejected", () => Throws<ArgumentNullException>(() => new WorldCatalog(null!))),
+    ("null world entry is rejected", () => Throws<ArgumentNullException>(() => new WorldCatalog(new WorldDefinition[] { null! }))),
     ("reward multiplier rounds deterministically", () => Equal(125L, new WorldDefinition(1, "World", 0, 100, rewardMultiplier: 1.25).GetScaledSpinReward())),
     ("reward multiplier saturates", () => Equal(long.MaxValue, new WorldDefinition(1, "World", 0, long.MaxValue, rewardMultiplier: 2).GetScaledSpinReward())),
     ("large integer reward remains exact above double precision", () => Equal(9_007_199_254_740_993L, new WorldDefinition(1, "World", 0, 9_007_199_254_740_993L).GetScaledSpinReward())),

@@ -36,7 +36,7 @@ Run locally with .NET 8:
 sh Tools/run_domain_tests.sh
 ```
 
-The test runner has no external NuGet dependencies and covers reward parity, malformed input, defensive copies, arithmetic overflow, economy bounds, energy consumption, world unlock, catalog integrity and constructor/configuration validation, exact large-integer reward scaling, midpoint-to-even rounding, extreme finite multiplier saturation and strict spin outcome payload invariants (59 test cases).
+The test runner has no external NuGet dependencies and covers reward parity, malformed input, defensive copies, arithmetic overflow, economy bounds, energy consumption, world unlock, catalog integrity and constructor/configuration validation, exact large-integer reward scaling, midpoint-to-even rounding, extreme finite multiplier saturation and strict spin outcome payload invariants (64 test cases).
 
 ## Validation boundary
 
