@@ -35,6 +35,19 @@ public sealed class SpinOutcome
         if (_slots.Length != 3 || _slots.Any(string.IsNullOrWhiteSpace))
             throw new ArgumentException("A spin outcome must contain exactly three non-empty symbols.", nameof(slots));
 
+        var rewardsAreConsistent = type switch
+        {
+            SpinOutcomeType.Nothing => coins == 0 && energy == 0 && villageProgress == 0,
+            SpinOutcomeType.Coins or SpinOutcomeType.Jackpot =>
+                coins > 0 && energy == 0 && villageProgress == 0,
+            SpinOutcomeType.Energy => coins == 0 && energy > 0 && villageProgress == 0,
+            SpinOutcomeType.VillageProgress => coins == 0 && energy == 0 && villageProgress > 0,
+            _ => false
+        };
+
+        if (!rewardsAreConsistent)
+            throw new ArgumentException("Spin outcome type and reward payload must describe exactly one valid reward channel.", nameof(type));
+
         Type = type;
         Coins = coins;
         Energy = energy;

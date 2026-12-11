@@ -25,6 +25,11 @@ var tests = new (string Name, Action Run)[]
         slots[0] = "Hacked";
         Equal("Coin", result.Slots[0]);
     }),
+    ("unknown spin outcome type is rejected", () => Throws<ArgumentException>(() => new SpinOutcome(new[] { "A", "B", "C" }, (SpinOutcomeType)999))),
+    ("nothing outcome cannot carry a reward", () => Throws<ArgumentException>(() => new SpinOutcome(new[] { "A", "B", "C" }, SpinOutcomeType.Nothing, coins: 1))),
+    ("coin outcome cannot mix reward channels", () => Throws<ArgumentException>(() => new SpinOutcome(new[] { "A", "B", "C" }, SpinOutcomeType.Coins, coins: 1, energy: 1))),
+    ("energy outcome requires a positive energy reward", () => Throws<ArgumentException>(() => new SpinOutcome(new[] { "A", "B", "C" }, SpinOutcomeType.Energy))),
+    ("village outcome requires positive progress", () => Throws<ArgumentException>(() => new SpinOutcome(new[] { "A", "B", "C" }, SpinOutcomeType.VillageProgress))),
     ("coin spending is atomic on insufficient balance", () => {
         var state = new PlayerGameState(coins: 99);
         False(new EconomyService().TrySpendCoins(state, 100));
