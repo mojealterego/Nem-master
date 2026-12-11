@@ -83,6 +83,12 @@ var tests = new (string Name, Action Run)[]
         })));
         Equal(1000L, state.Coins);
     }),
+    ("maximum world id does not overflow", () => {
+        var state = new PlayerGameState(coins: 1000, currentWorldId: int.MaxValue);
+        False(new ProgressionService().TryUnlockNextWorld(state, new WorldCatalog(Array.Empty<WorldDefinition>())));
+        Equal(int.MaxValue, state.CurrentWorldId);
+        Equal(1000L, state.Coins);
+    }),
     ("duplicate world ids rejected", () => Throws<ArgumentException>(() => new WorldCatalog(new[] {
         new WorldDefinition(1, "First", 0, 100),
         new WorldDefinition(1, "Duplicate", 0, 100)
