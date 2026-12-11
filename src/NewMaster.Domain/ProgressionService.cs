@@ -14,6 +14,9 @@ public sealed class ProgressionService
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(catalog);
 
+        if (state.CurrentWorldId == int.MaxValue)
+            return false;
+
         var next = catalog.Find(state.CurrentWorldId + 1);
         if (next is null || !_economy.TrySpendCoins(state, next.UnlockCost))
             return false;
