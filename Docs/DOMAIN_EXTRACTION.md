@@ -40,4 +40,4 @@ The test runner has no external NuGet dependencies and covers reward parity, mal
 
 ## Validation boundary
 
-The execution environment used for this repository change did not have the .NET SDK installed. The domain suite is committed and wired into a .NET 8 GitHub Actions workflow, but it has **not** been executed here. Do not mark the runtime build or test suite as passed until the workflow or a local .NET 8 run reports success. Unity Editor compilation and Play Mode validation are also still pending.
+The execution environment used for this repository change did not have the .NET SDK installed. The domain suite is committed and wired into a .NET 8 GitHub Actions workflow, but the latest workflow attempts were terminated before job startup: GitHub reported runner_id=0 and returned no job steps/logs. This is an execution-infrastructure failure, not evidence that the C# tests passed or failed. The domain suite has **not** been executed here. Do not mark the runtime build or test suite as passed until a real .NET 8 run reports success. Unity Editor compilation and Play Mode validation are also still pending.
