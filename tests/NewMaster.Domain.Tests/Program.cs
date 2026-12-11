@@ -1,0 +1,133 @@
+using NewMaster.Domain;
+
+var tests = new (string Name, Action Run)[]
+{
+    ("triple match pays jackpot", () => {
+        var result = SpinRules.Resolve(new[] { "Crown", "Crown", "Crown" }, 100);
+        Equal(SpinOutcomeType.Jackpot, result.Type);
+        Equal(1000L, result.Coins);
+    }),
+    ("jackpot uses five times base reward", () => Equal(2500L, SpinRules.Resolve(new[] { "Coin", "Coin", "Coin" }, 500).Coins)),
+    ("jackpot saturates at Int64 max", () => Equal(long.MaxValue, SpinRules.Resolve(new[] { "A", "A", "A" }, long.MaxValue).Coins)),
+    ("double coin grants minimum reward", () => Equal(250L, SpinRules.Resolve(new[] { "Coin", "Coin", "Chest" }, 100).Coins)),
+    ("double coin grants base reward above minimum", () => Equal(500L, SpinRules.Resolve(new[] { "Coin", "Coin", "Chest" }, 500).Coins)),
+    ("double energy grants configured energy", () => Equal(3, SpinRules.Resolve(new[] { "Energy", "Energy", "Chest" }, 100, 3).Energy)),
+    ("double energy grants at least one", () => Equal(1, SpinRules.Resolve(new[] { "Energy", "Energy", "Chest" }, 100, 0).Energy)),
+    ("double hammer grants village progress", () => Equal(1, SpinRules.Resolve(new[] { "Hammer", "Hammer", "Chest" }, 100).VillageProgress)),
+    ("unmatched symbols grant nothing", () => Equal(SpinOutcomeType.Nothing, SpinRules.Resolve(new[] { "Coin", "Chest", "Hammer" }, 100).Type)),
+    ("null slots rejected", () => Throws<ArgumentNullException>(() => SpinRules.Resolve(null!, 100))),
+    ("wrong slot count rejected", () => Throws<ArgumentException>(() => SpinRules.Resolve(new[] { "Coin", "Coin" }, 100))),
+    ("empty symbols rejected", () => Throws<ArgumentException>(() => SpinRules.Resolve(new[] { "Coin", "", "Coin" }, 100))),
+    ("negative energy reward rejected", () => Throws<ArgumentOutOfRangeException>(() => SpinRules.Resolve(new[] { "Coin", "Coin", "Coin" }, 100, -1))),
+    ("outcome copies supplied slots", () => {
+        var slots = new[] { "Coin", "Coin", "Chest" };
+        var result = SpinRules.Resolve(slots, 100);
+        slots[0] = "Hacked";
+        Equal("Coin", result.Slots[0]);
+    }),
+    ("coin spending is atomic on insufficient balance", () => {
+        var state = new PlayerGameState(coins: 99);
+        False(new EconomyService().TrySpendCoins(state, 100));
+        Equal(99L, state.Coins);
+    }),
+    ("zero coin spend is valid", () => True(new EconomyService().TrySpendCoins(new PlayerGameState(), 0))),
+    ("negative coin spend is rejected", () => {
+        var state = new PlayerGameState(coins: 10);
+        False(new EconomyService().TrySpendCoins(state, -1));
+        Equal(10L, state.Coins);
+    }),
+    ("coin grant saturates", () => {
+        var state = new PlayerGameState(coins: long.MaxValue - 2);
+        Equal(2L, new EconomyService().GrantCoins(state, 20));
+        Equal(long.MaxValue, state.Coins);
+    }),
+    ("negative coin grant is ignored", () => Equal(0L, new EconomyService().GrantCoins(new PlayerGameState(), -5))),
+    ("energy grant saturates", () => {
+        var state = new PlayerGameState(energy: int.MaxValue - 1);
+        Equal(1, new EconomyService().GrantEnergy(state, 10));
+        Equal(int.MaxValue, state.Energy);
+    }),
+    ("energy consumption requires available energy", () => {
+        var state = new PlayerGameState(energy: 1);
+        var economy = new EconomyService();
+        True(economy.TryConsumeEnergy(state));
+        False(economy.TryConsumeEnergy(state));
+        Equal(0, state.Energy);
+    }),
+    ("next world unlock consumes exact cost", () => {
+        var state = new PlayerGameState(coins: 500, currentWorldId: 1, currentVillageLevel: 8);
+        var catalog = new WorldCatalog(new[] {
+            new WorldDefinition(1, "First", 0, 100),
+            new WorldDefinition(2, "Second", 500, 200)
+        });
+        True(new ProgressionService().TryUnlockNextWorld(state, catalog));
+        Equal(0L, state.Coins);
+        Equal(2, state.CurrentWorldId);
+        Equal(1, state.CurrentVillageLevel);
+    }),
+    ("next world unlock fails without funds and changes nothing", () => {
+        var state = new PlayerGameState(coins: 499, currentWorldId: 1, currentVillageLevel: 8);
+        var catalog = new WorldCatalog(new[] {
+            new WorldDefinition(1, "First", 0, 100),
+            new WorldDefinition(2, "Second", 500, 200)
+        });
+        False(new ProgressionService().TryUnlockNextWorld(state, catalog));
+        Equal(499L, state.Coins);
+        Equal(1, state.CurrentWorldId);
+        Equal(8, state.CurrentVillageLevel);
+    }),
+    ("missing next world cannot unlock", () => {
+        var state = new PlayerGameState(coins: 1000);
+        False(new ProgressionService().TryUnlockNextWorld(state, new WorldCatalog(new[] {
+            new WorldDefinition(1, "First", 0, 100)
+        })));
+        Equal(1000L, state.Coins);
+    }),
+    ("duplicate world ids rejected", () => Throws<ArgumentException>(() => new WorldCatalog(new[] {
+        new WorldDefinition(1, "First", 0, 100),
+        new WorldDefinition(1, "Duplicate", 0, 100)
+    }))),
+    ("reward multiplier rounds deterministically", () => Equal(125L, new WorldDefinition(1, "World", 0, 100, rewardMultiplier: 1.25).GetScaledSpinReward())),
+    ("reward multiplier saturates", () => Equal(long.MaxValue, new WorldDefinition(1, "World", 0, long.MaxValue, rewardMultiplier: 2).GetScaledSpinReward()))
+};
+
+var failures = new List<string>();
+foreach (var test in tests)
+{
+    try
+    {
+        test.Run();
+        Console.WriteLine($"PASS {test.Name}");
+    }
+    catch (Exception exception)
+    {
+        failures.Add($"FAIL {test.Name}: {exception.Message}");
+        Console.WriteLine(failures[^1]);
+    }
+}
+
+Console.WriteLine($"RESULT {tests.Length - failures.Count}/{tests.Length} passed");
+return failures.Count == 0 ? 0 : 1;
+
+static void True(bool condition)
+{
+    if (!condition) throw new InvalidOperationException("Expected true.");
+}
+
+static void False(bool condition)
+{
+    if (condition) throw new InvalidOperationException("Expected false.");
+}
+
+static void Equal<T>(T expected, T actual)
+{
+    if (!EqualityComparer<T>.Default.Equals(expected, actual))
+        throw new InvalidOperationException($"Expected <{expected}> but received <{actual}>.");
+}
+
+static void Throws<TException>(Action action) where TException : Exception
+{
+    try { action(); }
+    catch (TException) { return; }
+    throw new InvalidOperationException($"Expected {typeof(TException).Name}.");
+}
