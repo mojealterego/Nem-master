@@ -47,6 +47,11 @@ var tests = new (string Name, Action Run)[]
         Equal(1, new EconomyService().GrantEnergy(state, 10));
         Equal(int.MaxValue, state.Energy);
     }),
+    ("negative energy grant is ignored", () => {
+        var state = new PlayerGameState(energy: 4);
+        Equal(0, new EconomyService().GrantEnergy(state, -1));
+        Equal(4, state.Energy);
+    }),
     ("energy consumption requires available energy", () => {
         var state = new PlayerGameState(energy: 1);
         var economy = new EconomyService();
