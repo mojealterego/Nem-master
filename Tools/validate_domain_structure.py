@@ -49,6 +49,8 @@ def main() -> int:
     require(len(source_files) >= 7, "Expected the seven extracted domain source files")
     source = "\n".join(path.read_text(encoding="utf-8") for path in source_files)
     require("using UnityEngine" not in source, "Domain layer must not depend on UnityEngine")
+    require("var stableSlots = slots.ToArray();" in source,
+            "Spin resolution must snapshot its input symbols before validation and classification")
     require("decimal.Round" in source and "OverflowException" in source,
             "World reward scaling must use decimal arithmetic with overflow saturation")
     require("MonoBehaviour" not in source and "ScriptableObject" not in source,
@@ -61,9 +63,9 @@ def main() -> int:
     if test_program.is_file():
         test_text = test_program.read_text(encoding="utf-8")
         cases = re.findall(r'^\s*\(".*?", \(\) =>', test_text, flags=re.MULTILINE)
-        require(len(cases) >= 64, f"Expected at least 64 domain test cases, found {len(cases)}")
+        require(len(cases) >= 65, f"Expected at least 65 domain test cases, found {len(cases)}")
         for invariant in ("long.MaxValue", "int.MaxValue", "ArgumentException", "TryConsumeEnergy",
-                          "TryUnlockNextWorld", "outcome copies supplied slots", "9_007_199_254_740_993L", "MidpointRounding.ToEven", "double.MaxValue", "rewardsAreConsistent", "unknown spin outcome type", "coin outcome cannot mix reward channels", "MinimumCoinReward", "MinimumJackpotReward", "jackpot outcome enforces minimum reward", "null outcome slots are rejected", "blank outcome symbol is rejected", "null world catalog source is rejected", "null world entry is rejected"):
+                          "TryUnlockNextWorld", "outcome copies supplied slots", "9_007_199_254_740_993L", "MidpointRounding.ToEven", "double.MaxValue", "rewardsAreConsistent", "unknown spin outcome type", "coin outcome cannot mix reward channels", "MinimumCoinReward", "MinimumJackpotReward", "jackpot outcome enforces minimum reward", "null outcome slots are rejected", "blank outcome symbol is rejected", "null world catalog source is rejected", "null world entry is rejected", "spin resolution snapshots source symbols once"):
             require(invariant in test_text, f"Missing critical domain test invariant: {invariant}")
 
     gitignore = ROOT / ".gitignore"

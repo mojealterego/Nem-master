@@ -25,6 +25,15 @@ var tests = new (string Name, Action Run)[]
         slots[0] = "Hacked";
         Equal("Coin", result.Slots[0]);
     }),
+    ("spin resolution snapshots source symbols once", () => {
+        var unstableSlots = new SwitchingReadOnlyList(
+            new[] { "Coin", "Coin", "Chest" },
+            new[] { "Crown", "Crown", "Crown" });
+        var result = SpinRules.Resolve(unstableSlots, 100);
+        Equal(SpinOutcomeType.Coins, result.Type);
+        Equal("Coin", result.Slots[0]);
+        Equal("Chest", result.Slots[2]);
+    }),
     ("unknown spin outcome type is rejected", () => Throws<ArgumentException>(() => new SpinOutcome(new[] { "A", "B", "C" }, (SpinOutcomeType)999))),
     ("nothing outcome cannot carry a reward", () => Throws<ArgumentException>(() => new SpinOutcome(new[] { "A", "B", "C" }, SpinOutcomeType.Nothing, coins: 1))),
     ("coin outcome cannot mix reward channels", () => Throws<ArgumentException>(() => new SpinOutcome(new[] { "A", "B", "C" }, SpinOutcomeType.Coins, coins: 1, energy: 1))),
@@ -176,4 +185,27 @@ static void Throws<TException>(Action action) where TException : Exception
     try { action(); }
     catch (TException) { return; }
     throw new InvalidOperationException($"Expected {typeof(TException).Name}.");
+}
+
+sealed class SwitchingReadOnlyList : IReadOnlyList<string>
+{
+    private readonly string[] _enumeratedSymbols;
+    private readonly string[] _indexedSymbols;
+
+    public SwitchingReadOnlyList(string[] enumeratedSymbols, string[] indexedSymbols)
+    {
+        if (enumeratedSymbols.Length != indexedSymbols.Length)
+            throw new ArgumentException("The symbol arrays must have equal lengths.");
+        _enumeratedSymbols = (string[])enumeratedSymbols.Clone();
+        _indexedSymbols = (string[])indexedSymbols.Clone();
+    }
+
+    public int Count => _enumeratedSymbols.Length;
+    public string this[int index] => _indexedSymbols[index];
+
+    public IEnumerator<string> GetEnumerator() =>
+        ((IEnumerable<string>)_enumeratedSymbols).GetEnumerator();
+
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() =>
+        GetEnumerator();
 }
