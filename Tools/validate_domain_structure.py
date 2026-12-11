@@ -55,6 +55,7 @@ def main() -> int:
     for symbol in ("SpinRules", "EconomyService", "ProgressionService", "WorldCatalog", "PlayerGameState"):
         require(symbol in source, f"Missing extracted domain service/type: {symbol}")
 
+    cases: list[str] = []
     if test_program.is_file():
         test_text = test_program.read_text(encoding="utf-8")
         cases = re.findall(r'^\s*\(".*?", \(\) =>', test_text, flags=re.MULTILINE)
