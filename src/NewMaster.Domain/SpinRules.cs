@@ -2,6 +2,9 @@ namespace NewMaster.Domain;
 
 public static class SpinRules
 {
+    internal const long MinimumCoinReward = 250L;
+    internal const long MinimumJackpotReward = 1000L;
+
     public static SpinOutcome Resolve(
         IReadOnlyList<string> slots,
         long baseReward,
@@ -21,11 +24,11 @@ public static class SpinRules
                 ? long.MaxValue
                 : safeBaseReward * 5L;
 
-            return new SpinOutcome(slots, SpinOutcomeType.Jackpot, coins: Math.Max(1000L, jackpotReward));
+            return new SpinOutcome(slots, SpinOutcomeType.Jackpot, coins: Math.Max(MinimumJackpotReward, jackpotReward));
         }
 
         if (slots[0] == "Coin" && slots[1] == "Coin")
-            return new SpinOutcome(slots, SpinOutcomeType.Coins, coins: Math.Max(250L, safeBaseReward));
+            return new SpinOutcome(slots, SpinOutcomeType.Coins, coins: Math.Max(MinimumCoinReward, safeBaseReward));
 
         if (slots[0] == "Energy" && slots[1] == "Energy")
             return new SpinOutcome(slots, SpinOutcomeType.Energy, energy: Math.Max(1, energyReward));

@@ -38,8 +38,10 @@ public sealed class SpinOutcome
         var rewardsAreConsistent = type switch
         {
             SpinOutcomeType.Nothing => coins == 0 && energy == 0 && villageProgress == 0,
-            SpinOutcomeType.Coins or SpinOutcomeType.Jackpot =>
-                coins > 0 && energy == 0 && villageProgress == 0,
+            SpinOutcomeType.Coins =>
+                coins >= SpinRules.MinimumCoinReward && energy == 0 && villageProgress == 0,
+            SpinOutcomeType.Jackpot =>
+                coins >= SpinRules.MinimumJackpotReward && energy == 0 && villageProgress == 0,
             SpinOutcomeType.Energy => coins == 0 && energy > 0 && villageProgress == 0,
             SpinOutcomeType.VillageProgress => coins == 0 && energy == 0 && villageProgress > 0,
             _ => false

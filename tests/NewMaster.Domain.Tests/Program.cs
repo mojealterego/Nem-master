@@ -30,6 +30,11 @@ var tests = new (string Name, Action Run)[]
     ("coin outcome cannot mix reward channels", () => Throws<ArgumentException>(() => new SpinOutcome(new[] { "A", "B", "C" }, SpinOutcomeType.Coins, coins: 1, energy: 1))),
     ("energy outcome requires a positive energy reward", () => Throws<ArgumentException>(() => new SpinOutcome(new[] { "A", "B", "C" }, SpinOutcomeType.Energy))),
     ("village outcome requires positive progress", () => Throws<ArgumentException>(() => new SpinOutcome(new[] { "A", "B", "C" }, SpinOutcomeType.VillageProgress))),
+    ("coin outcome enforces minimum reward", () => Throws<ArgumentException>(() => new SpinOutcome(new[] { "A", "B", "C" }, SpinOutcomeType.Coins, coins: 249))),
+    ("jackpot outcome enforces minimum reward", () => Throws<ArgumentException>(() => new SpinOutcome(new[] { "A", "B", "C" }, SpinOutcomeType.Jackpot, coins: 999))),
+    ("negative coin outcome is rejected", () => Throws<ArgumentOutOfRangeException>(() => new SpinOutcome(new[] { "A", "B", "C" }, SpinOutcomeType.Coins, coins: -1))),
+    ("negative energy outcome is rejected", () => Throws<ArgumentOutOfRangeException>(() => new SpinOutcome(new[] { "A", "B", "C" }, SpinOutcomeType.Energy, energy: -1))),
+    ("negative village progress outcome is rejected", () => Throws<ArgumentOutOfRangeException>(() => new SpinOutcome(new[] { "A", "B", "C" }, SpinOutcomeType.VillageProgress, villageProgress: -1))),
     ("coin spending is atomic on insufficient balance", () => {
         var state = new PlayerGameState(coins: 99);
         False(new EconomyService().TrySpendCoins(state, 100));
