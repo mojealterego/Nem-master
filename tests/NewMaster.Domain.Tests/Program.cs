@@ -94,7 +94,24 @@ var tests = new (string Name, Action Run)[]
         new WorldDefinition(1, "Duplicate", 0, 100)
     }))),
     ("reward multiplier rounds deterministically", () => Equal(125L, new WorldDefinition(1, "World", 0, 100, rewardMultiplier: 1.25).GetScaledSpinReward())),
-    ("reward multiplier saturates", () => Equal(long.MaxValue, new WorldDefinition(1, "World", 0, long.MaxValue, rewardMultiplier: 2).GetScaledSpinReward()))
+    ("reward multiplier saturates", () => Equal(long.MaxValue, new WorldDefinition(1, "World", 0, long.MaxValue, rewardMultiplier: 2).GetScaledSpinReward())),
+    ("zero base reward stays zero", () => Equal(0L, new WorldDefinition(1, "World", 0, 0).GetScaledSpinReward())),
+    ("minimum world reward multiplier is enforced", () => Throws<ArgumentOutOfRangeException>(() => new WorldDefinition(1, "World", 0, 100, rewardMultiplier: 0.09))),
+    ("NaN world multiplier is rejected", () => Throws<ArgumentOutOfRangeException>(() => new WorldDefinition(1, "World", 0, 100, rewardMultiplier: double.NaN))),
+    ("infinite world multiplier is rejected", () => Throws<ArgumentOutOfRangeException>(() => new WorldDefinition(1, "World", 0, 100, rewardMultiplier: double.PositiveInfinity))),
+    ("negative world unlock cost is rejected", () => Throws<ArgumentOutOfRangeException>(() => new WorldDefinition(1, "World", -1, 100))),
+    ("negative world reward is rejected", () => Throws<ArgumentOutOfRangeException>(() => new WorldDefinition(1, "World", 0, -1))),
+    ("negative world energy reward is rejected", () => Throws<ArgumentOutOfRangeException>(() => new WorldDefinition(1, "World", 0, 100, energyReward: -1))),
+    ("blank world name is rejected", () => Throws<ArgumentException>(() => new WorldDefinition(1, " ", 0, 100))),
+    ("invalid world id is rejected", () => Throws<ArgumentOutOfRangeException>(() => new WorldDefinition(0, "World", 0, 100))),
+    ("invalid player starting state is rejected", () => Throws<ArgumentOutOfRangeException>(() => new PlayerGameState(coins: -1))),
+    ("negative starting energy is rejected", () => Throws<ArgumentOutOfRangeException>(() => new PlayerGameState(energy: -1))),
+    ("invalid starting world is rejected", () => Throws<ArgumentOutOfRangeException>(() => new PlayerGameState(currentWorldId: 0))),
+    ("invalid starting village is rejected", () => Throws<ArgumentOutOfRangeException>(() => new PlayerGameState(currentVillageLevel: 0))),
+    ("world catalog returns null for unknown world", () => Equal<WorldDefinition?>(null, new WorldCatalog(Array.Empty<WorldDefinition>()).Find(1))),
+    ("null state is rejected by economy", () => Throws<ArgumentNullException>(() => new EconomyService().GrantCoins(null!, 1))),
+    ("null state is rejected by progression", () => Throws<ArgumentNullException>(() => new ProgressionService().TryUnlockNextWorld(null!, new WorldCatalog(Array.Empty<WorldDefinition>())))),
+    ("negative base spin reward is safely clamped", () => Equal(250L, SpinRules.Resolve(new[] { "Coin", "Coin", "Chest" }, -50).Coins))
 };
 
 var failures = new List<string>();
