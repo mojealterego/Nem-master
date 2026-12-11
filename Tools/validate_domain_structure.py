@@ -49,6 +49,8 @@ def main() -> int:
     require(len(source_files) >= 7, "Expected the seven extracted domain source files")
     source = "\n".join(path.read_text(encoding="utf-8") for path in source_files)
     require("using UnityEngine" not in source, "Domain layer must not depend on UnityEngine")
+    require("decimal.Round" in source and "OverflowException" in source,
+            "World reward scaling must use decimal arithmetic with overflow saturation")
     require("MonoBehaviour" not in source and "ScriptableObject" not in source,
             "Domain layer must not contain Unity runtime types")
 
@@ -59,9 +61,9 @@ def main() -> int:
     if test_program.is_file():
         test_text = test_program.read_text(encoding="utf-8")
         cases = re.findall(r'^\s*\(".*?", \(\) =>', test_text, flags=re.MULTILINE)
-        require(len(cases) >= 46, f"Expected at least 46 domain test cases, found {len(cases)}")
+        require(len(cases) >= 49, f"Expected at least 49 domain test cases, found {len(cases)}")
         for invariant in ("long.MaxValue", "int.MaxValue", "ArgumentException", "TryConsumeEnergy",
-                          "TryUnlockNextWorld", "outcome copies supplied slots"):
+                          "TryUnlockNextWorld", "outcome copies supplied slots", "9_007_199_254_740_993L", "MidpointRounding.ToEven", "double.MaxValue"):
             require(invariant in test_text, f"Missing critical domain test invariant: {invariant}")
 
     gitignore = ROOT / ".gitignore"

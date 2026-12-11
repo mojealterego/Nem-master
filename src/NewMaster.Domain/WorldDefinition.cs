@@ -35,8 +35,21 @@ public sealed record WorldDefinition
 
     public long GetScaledSpinReward()
     {
-        var scaled = BaseSpinReward * RewardMultiplier;
-        if (double.IsNaN(scaled) || scaled >= long.MaxValue) return long.MaxValue;
-        return Math.Max(0L, (long)Math.Round(scaled, MidpointRounding.ToEven));
+        if (BaseSpinReward == 0)
+            return 0L;
+
+        try
+        {
+            var scaled = (decimal)BaseSpinReward * (decimal)RewardMultiplier;
+            if (scaled >= long.MaxValue)
+                return long.MaxValue;
+
+            var rounded = decimal.Round(scaled, 0, MidpointRounding.ToEven);
+            return decimal.ToInt64(rounded);
+        }
+        catch (OverflowException)
+        {
+            return long.MaxValue;
+        }
     }
 }

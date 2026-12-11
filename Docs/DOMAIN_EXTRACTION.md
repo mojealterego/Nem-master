@@ -12,7 +12,7 @@ Project: `src/NewMaster.Domain/NewMaster.Domain.csproj` (.NET 8).
 - Saturating coin and energy grants.
 - Coin spending with insufficient-funds protection.
 - Energy consumption.
-- World definitions, validated catalog and reward multiplier.
+- World definitions, validated catalog and reward multiplier with decimal precision and saturating overflow.
 - Next-world unlock, exact cost deduction and village-level reset.
 
 The original Unity implementation remains intact. This domain package is the intended server-side source of truth for the Telegram game API. Unity code is not yet wired to this package; that integration is intentionally deferred until an explicit compatibility adapter can be tested in the Unity Editor.
@@ -36,7 +36,7 @@ Run locally with .NET 8:
 sh Tools/run_domain_tests.sh
 ```
 
-The test runner has no external NuGet dependencies and covers reward parity, malformed input, defensive copies, arithmetic overflow, economy bounds, energy consumption, world unlock, catalog integrity and constructor/configuration validation (46 test cases).
+The test runner has no external NuGet dependencies and covers reward parity, malformed input, defensive copies, arithmetic overflow, economy bounds, energy consumption, world unlock, catalog integrity and constructor/configuration validation, exact large-integer reward scaling, midpoint-to-even rounding and extreme finite multiplier saturation (49 test cases).
 
 ## Validation boundary
 
