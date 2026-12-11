@@ -13,3 +13,7 @@
 *.user
 *.userprefs
 .DS_Store
+
+# Keep portable server-side .NET projects under source control.
+!src/**/*.csproj
+!tests/**/*.csproj
