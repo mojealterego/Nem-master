@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Dependency-free structural checks for the portable New Master domain package."""
+
+from pathlib import Path
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+DOMAIN = ROOT / "src" / "NewMaster.Domain"
+TESTS = ROOT / "tests" / "NewMaster.Domain.Tests"
+ERRORS: list[str] = []
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        ERRORS.append(message)
+
+
+def main() -> int:
+    domain_project = DOMAIN / "NewMaster.Domain.csproj"
+    test_project = TESTS / "NewMaster.Domain.Tests.csproj"
+    test_program = TESTS / "Program.cs"
+
+    for path in (domain_project, test_project, test_program):
+        require(path.is_file(), f"Missing required file: {path.relative_to(ROOT)}")
+
+    if domain_project.is_file():
+        try:
+            root = ET.parse(domain_project).getroot()
+            require(root.attrib.get("Sdk") == "Microsoft.NET.Sdk", "Domain project must use Microsoft.NET.Sdk")
+            target = root.find("./PropertyGroup/TargetFramework")
+            require(target is not None and target.text == "net8.0", "Domain project must target net8.0")
+        except ET.ParseError as exc:
+            ERRORS.append(f"Invalid domain project XML: {exc}")
+
+    if test_project.is_file():
+        try:
+            root = ET.parse(test_project).getroot()
+            target = root.find("./PropertyGroup/TargetFramework")
+            require(target is not None and target.text == "net8.0", "Domain test project must target net8.0")
+            refs = root.findall("./ItemGroup/ProjectReference")
+            require(any("../../src/NewMaster.Domain/NewMaster.Domain.csproj" == item.attrib.get("Include") for item in refs),
+                    "Domain tests must reference the domain project")
+        except ET.ParseError as exc:
+            ERRORS.append(f"Invalid test project XML: {exc}")
+
+    source_files = sorted(DOMAIN.glob("*.cs"))
+    require(len(source_files) >= 7, "Expected the seven extracted domain source files")
+    source = "\n".join(path.read_text(encoding="utf-8") for path in source_files)
+    require("using UnityEngine" not in source, "Domain layer must not depend on UnityEngine")
+    require("MonoBehaviour" not in source and "ScriptableObject" not in source,
+            "Domain layer must not contain Unity runtime types")
+
+    for symbol in ("SpinRules", "EconomyService", "ProgressionService", "WorldCatalog", "PlayerGameState"):
+        require(symbol in source, f"Missing extracted domain service/type: {symbol}")
+
+    if test_program.is_file():
+        test_text = test_program.read_text(encoding="utf-8")
+        cases = re.findall(r'^\s*\(".*?", \(\) =>', test_text, flags=re.MULTILINE)
+        require(len(cases) >= 28, f"Expected at least 28 domain test cases, found {len(cases)}")
+        for invariant in ("long.MaxValue", "int.MaxValue", "ArgumentException", "TryConsumeEnergy",
+                          "TryUnlockNextWorld", "outcome copies supplied slots"):
+            require(invariant in test_text, f"Missing critical domain test invariant: {invariant}")
+
+    gitignore = ROOT / ".gitignore"
+    if gitignore.is_file():
+        rules = gitignore.read_text(encoding="utf-8")
+        require("!src/**/*.csproj" in rules and "!tests/**/*.csproj" in rules,
+                "The portable .NET project files must be unignored")
+
+    if ERRORS:
+        print("DOMAIN STRUCTURE VALIDATION FAILED")
+        for error in ERRORS:
+            print(f"- {error}")
+        return 1
+
+    print(f"DOMAIN STRUCTURE VALIDATION PASSED ({len(source_files)} source files, {len(cases)} test cases)")
+    print("Note: this is a structural check, not a C# compilation or runtime test.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
