@@ -1,4 +1,5 @@
-using System;\nusing NewMaster.Core;
+using System;
+using NewMaster.Core;
 
 namespace NewMaster.Village
 {
