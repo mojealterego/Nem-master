@@ -45,6 +45,20 @@ def main() -> int:
         except ET.ParseError as exc:
             ERRORS.append(f"Invalid test project XML: {exc}")
 
+    # Catch literal escaped newlines that corrupt C# using/namespace headers.
+    # This scans source roots, not generated build output.
+    for source_root in (ROOT / "Assets", ROOT / "src", ROOT / "tests"):
+        if not source_root.is_dir():
+            continue
+        for path in source_root.rglob("*.cs"):
+            try:
+                header = path.read_text(encoding="utf-8")[:512]
+            except (OSError, UnicodeDecodeError) as exc:
+                ERRORS.append(f"Unable to read C# source header {path.relative_to(ROOT)}: {exc}")
+                continue
+            if re.search(r";\\\\n(?:using|namespace)\\b", header):
+                ERRORS.append(f"Malformed escaped newline in C# header: {path.relative_to(ROOT)}")
+
     source_files = sorted(DOMAIN.glob("*.cs"))
     require(len(source_files) >= 7, "Expected the seven extracted domain source files")
     source = "\n".join(path.read_text(encoding="utf-8") for path in source_files)
