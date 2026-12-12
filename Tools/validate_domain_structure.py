@@ -56,7 +56,7 @@ def main() -> int:
             except (OSError, UnicodeDecodeError) as exc:
                 ERRORS.append(f"Unable to read C# source header {path.relative_to(ROOT)}: {exc}")
                 continue
-            if re.search(r";\\\\n(?:using|namespace)\\b", header):
+            if re.search(r";\\n(?:using|namespace)\b", header):
                 ERRORS.append(f"Malformed escaped newline in C# header: {path.relative_to(ROOT)}")
 
     source_files = sorted(DOMAIN.glob("*.cs"))
