@@ -84,7 +84,7 @@ def main() -> int:
     if test_program.is_file():
         test_text = test_program.read_text(encoding="utf-8")
         cases = re.findall(r'^\s*\(".*?", \(\) =>', test_text, flags=re.MULTILINE)
-        require(len(cases) >= 79, f"Expected at least 79 domain test cases, found {len(cases)}")
+        require(len(cases) >= 80, f"Expected at least 80 domain test cases, found {len(cases)}")
         source_invariants = (
             "MidpointRounding.ToEven",
             "rewardsAreConsistent",
@@ -127,6 +127,7 @@ def main() -> int:
             "spin service validates energy reward before consuming energy",
             "spin service saturates coin grant without overflow",
             "spin service saturates village progress without overflow",
+            "spin service saturates energy grant without overflow",
         )
         for invariant in test_invariants:
             require(invariant in test_text, f"Missing critical domain test invariant: {invariant}")
