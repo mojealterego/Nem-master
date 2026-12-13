@@ -179,7 +179,7 @@ var tests = new (string Name, Action Run)[]
         True(new SpinService().TryExecuteSpin(state, new[] { "Coin", "Chest", "Hammer" }, 100, 1, out var outcome));
         Equal(SpinOutcomeType.Nothing, outcome!.Type);
         Equal(50L, state.Coins);
-        Equal(2, state.Energy);
+        Equal(1, state.Energy);
         Equal(4, state.CurrentVillageLevel);
     }),
     ("spin service leaves state unchanged when energy is unavailable", () => {
@@ -205,6 +205,11 @@ var tests = new (string Name, Action Run)[]
         True(new SpinService().TryExecuteSpin(state, new[] { "Coin", "Coin", "Chest" }, 500, 1, out _));
         Equal(long.MaxValue, state.Coins);
         Equal(1, state.Energy);
+    }),
+    ("spin service saturates energy grant without overflow", () => {
+        var state = new PlayerGameState(energy: int.MaxValue);
+        True(new SpinService().TryExecuteSpin(state, new[] { "Energy", "Energy", "Chest" }, 100, int.MaxValue, out _));
+        Equal(int.MaxValue, state.Energy);
     }),
     ("spin service saturates village progress without overflow", () => {
         var state = new PlayerGameState(energy: 2, currentVillageLevel: int.MaxValue);
