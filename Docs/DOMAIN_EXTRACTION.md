@@ -51,6 +51,11 @@ A minimal control workflow was added at `.github/workflows/runner-allocation-pro
 - Job: `150900817104`
 - Result: failure after approximately two seconds, `runner_id=0`, empty runner name, zero steps and no job logs.
 
+The probe was expanded to all three standard hosted operating systems. Run `49057741235` on 2026-12-13 produced:
+- `ubuntu-latest`: job `150901811726`, runner_id `0`, zero steps.
+- `windows-latest`: job `150901811594`, runner_id `0`, zero steps.
+- `macos-latest`: job `150901811797`, runner_id `0`, zero steps.
+
 This control reproduces the same pre-run failure without .NET, Unity, repository checkout or third-party actions. Together with failed `ubuntu-latest` jobs in Repository Validation and Android Build, it establishes that the current blocker is hosted-runner allocation or account/repository Actions policy, not the domain test command. The specific policy or infrastructure cause is not available in the exposed API response.
 
 The repository is public. GitHub documents standard GitHub-hosted runner usage in public repositories as free; therefore private-repository included-minute exhaustion is not a sufficient explanation for these failures. The exact pre-run rejection reason remains unverified because the available GitHub API connection does not expose the job annotation payload.
