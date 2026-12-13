@@ -217,6 +217,19 @@ var tests = new (string Name, Action Run)[]
         Equal(int.MaxValue, state.CurrentVillageLevel);
         Equal(1, state.Energy);
     }),
+    ("spin service resolves authoritative world reward configuration", () => {
+        var state = new PlayerGameState(energy: 2);
+        var world = new WorldDefinition(1, "World", 0, 500, energyReward: 2, rewardMultiplier: 1.5);
+        True(new SpinService().TryExecuteSpin(state, new[] { "Coin", "Coin", "Chest" }, world, out var outcome));
+        Equal(SpinOutcomeType.Coins, outcome!.Type);
+        Equal(750L, outcome.Coins);
+        Equal(1, state.Energy);
+    }),
+    ("spin service rejects null world before consuming energy", () => {
+        var state = new PlayerGameState(energy: 2);
+        Throws<ArgumentNullException>(() => new SpinService().TryExecuteSpin(state, new[] { "Coin", "Coin", "Chest" }, null!, out _));
+        Equal(2, state.Energy);
+    }),
     ("spin service rejects null state before resolving input", () => Throws<ArgumentNullException>(() =>
         new SpinService().TryExecuteSpin(null!, new[] { "Coin", "Coin", "Chest" }, 500, 1, out _)))
 };
