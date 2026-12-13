@@ -67,7 +67,7 @@ def main() -> int:
                 ERRORS.append(f"Malformed escaped newline in C# header: {path.relative_to(ROOT)}")
 
     source_files = sorted(DOMAIN.glob("*.cs"))
-    require(len(source_files) >= 7, "Expected the seven extracted domain source files")
+    require(len(source_files) >= 8, "Expected at least eight extracted domain source files")
     source = "\n".join(path.read_text(encoding="utf-8") for path in source_files)
     require("using UnityEngine" not in source, "Domain layer must not depend on UnityEngine")
     require("var stableSlots = slots.ToArray();" in source,
@@ -77,14 +77,14 @@ def main() -> int:
     require("MonoBehaviour" not in source and "ScriptableObject" not in source,
             "Domain layer must not contain Unity runtime types")
 
-    for symbol in ("SpinRules", "EconomyService", "ProgressionService", "WorldCatalog", "PlayerGameState"):
+    for symbol in ("SpinRules", "SpinService", "EconomyService", "ProgressionService", "WorldCatalog", "PlayerGameState"):
         require(symbol in source, f"Missing extracted domain service/type: {symbol}")
 
     cases: list[str] = []
     if test_program.is_file():
         test_text = test_program.read_text(encoding="utf-8")
         cases = re.findall(r'^\s*\(".*?", \(\) =>', test_text, flags=re.MULTILINE)
-        require(len(cases) >= 68, f"Expected at least 68 domain test cases, found {len(cases)}")
+        require(len(cases) >= 79, f"Expected at least 79 domain test cases, found {len(cases)}")
         source_invariants = (
             "MidpointRounding.ToEven",
             "rewardsAreConsistent",
@@ -92,6 +92,7 @@ def main() -> int:
             "MinimumJackpotReward",
             "MinimumEffectiveSpinReward",
             "GetEffectiveSpinReward",
+            "TryExecuteSpin",
         )
         for invariant in source_invariants:
             require(invariant in source, f"Missing critical domain source invariant: {invariant}")
@@ -116,6 +117,16 @@ def main() -> int:
             "effective spin reward enforces gameplay floor for zero base reward",
             "effective spin reward enforces gameplay floor after multiplier scaling",
             "effective spin reward preserves scaled value above gameplay floor",
+            "spin service consumes energy and grants coin reward",
+            "spin service applies jackpot reward",
+            "spin service applies energy reward after consuming spin energy",
+            "spin service applies village progress",
+            "spin service consumes energy when no reward is resolved",
+            "spin service leaves state unchanged when energy is unavailable",
+            "spin service validates symbols before consuming energy",
+            "spin service validates energy reward before consuming energy",
+            "spin service saturates coin grant without overflow",
+            "spin service saturates village progress without overflow",
         )
         for invariant in test_invariants:
             require(invariant in test_text, f"Missing critical domain test invariant: {invariant}")
