@@ -46,7 +46,7 @@ def main() -> int:
             ERRORS.append(f"Invalid test project XML: {exc}")
 
     malformed_header_sample = "using System;\\nusing NewMaster.Core;"
-    valid_header_sample = "using System;\\nusing NewMaster.Core;"
+    valid_header_sample = "using System;\nusing NewMaster.Core;"
     require(re.search(r";\\n(?:using|namespace)\b", malformed_header_sample) is not None,
             "C# header scanner must detect a literal backslash-n sequence")
     require(re.search(r";\\n(?:using|namespace)\b", valid_header_sample) is None,
