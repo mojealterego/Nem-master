@@ -79,6 +79,8 @@ Owner-side follow-up required to restore CI:
 
 GitHub's current documentation adds one important account-level check: if the UI explicitly reports that Actions is disabled for this repository or user, changing the repository's action allow-list may not restore it; GitHub directs the owner to Support for review. The repository connector used for this work cannot inspect account/repository Actions settings or run annotations, so the exact policy remains unverified. See [GitHub Actions repository settings](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository).
 
+At the latest check, GitHub Status showed Actions as operational and did not list an active Actions incident. This does not rule out an account- or repository-specific restriction.
+
 References: https://www.githubstatus.com/ ; https://docs.github.com/en/actions/concepts/billing-and-usage
 
 
@@ -89,7 +91,7 @@ Affected attempts observed on 2026-12-12:
 - Repository Validation: `49029154033`, job `150808736970`, runner label `ubuntu-latest`.
 - Android Build: `49029154077`, job `150808737284`, runner label `ubuntu-latest`.
 
-All three failed with `runner_id=0`, empty runner name and zero steps. Do not infer a C# or workflow-step failure from these results. The repository owner must inspect the run Summary/Annotations and account-level Actions settings or contact GitHub Support if no actionable annotation is present.
+All three failed with `runner_id=0`, empty runner name and zero steps. Do not infer a C# or workflow-step failure from these results. The latest repository metadata confirms the workflow remains `active`, repository visibility is `public`, and the connected owner has admin permission. This rules out a disabled workflow file and a missing repository admin permission, but it does not expose account-level hosted-runner policy or GitHub-controlled account restrictions. The repository owner must inspect **Settings → Actions → General** and run Summary/Annotations; GitHub's documentation says that an explicit account/repository disabled-state message requires contacting GitHub Support.
 
 The execution environment used for this repository change did not have the .NET SDK installed. The domain suite is committed and wired into a .NET 8 GitHub Actions workflow, but the latest workflow attempts were terminated before job startup: GitHub reported runner_id=0 and returned no job steps/logs. This is an execution-infrastructure failure, not evidence that the C# tests passed or failed. The domain suite has **not** been executed here. Do not mark the runtime build or test suite as passed until a real .NET 8 run reports success. Unity Editor compilation and Play Mode validation are also still pending.
 
@@ -100,7 +102,7 @@ The execution environment used for this repository change did not have the .NET 
 - Added regression coverage for all spin outcomes, unavailable energy, invalid slot/config inputs, and coin/energy/village overflow boundaries. The dependency-free harness now contains **80 test cases**; the structural validator requires at least 80 and checks all critical spin-service test labels.
 - Rechecked the .NET project files: both target .NET 8, both enable nullable analysis and treat warnings as errors, and the test console project references the domain library. The test script runs the structural validator before `dotnet run --configuration Release`.
 - Confirmed repository metadata: repository is public, the active branch is `main`, the connected GitHub account has admin permission, and the Domain Validation workflow is `active`.
-- Latest domain workflow for the code changes: run `49096422259`, job `151024368917`. GitHub reports `runner_id=0`, empty runner name, `steps=[]`, and the run completed in about three seconds. The API connection does not expose the check-run annotation endpoint or a downloadable job log. A cross-platform runner probe previously failed before execution on `ubuntu-latest`, `windows-latest` and `macos-latest` as well.
+- Latest domain workflow after adding `SpinService`: run `49096727461`, job `151025343538`, tied to source commit `fdc6cbb79420d230500ec50bdfa4b83390f51053`. The full Actions jobs endpoint reports label `ubuntu-slim`, `runner_id=0`, empty `runner_name`, and `steps=[]`; the job lasted approximately two seconds. The logs endpoint returns an empty body. The API connection does not expose check-run annotations. A cross-platform runner probe previously failed before execution on `ubuntu-latest`, `windows-latest` and `macos-latest` as well.
 - The current working environment has no .NET SDK, C# compiler, Mono, MSBuild or Unity Editor and has no mounted repository checkout. Therefore neither the validator script nor C# tests could be executed locally. No C# runtime test, Unity Editor compile or Play Mode run is claimed.
 
 **NM-TG-03 remains implemented but not accepted as complete.** The remaining acceptance gates are an actual .NET 8 Release build with all 80 tests passing and Unity Editor compile/EditMode/PlayMode compatibility validation. Hosted-runner startup must first be restored, or a .NET 8 and Unity Editor environment must be made available.
