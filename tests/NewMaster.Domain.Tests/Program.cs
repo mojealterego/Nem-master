@@ -217,6 +217,13 @@ var tests = new (string Name, Action Run)[]
         Equal(int.MaxValue, state.CurrentVillageLevel);
         Equal(1, state.Energy);
     }),
+    ("spin service uses authoritative world energy reward configuration", () => {
+        var state = new PlayerGameState(energy: 1);
+        var world = new WorldDefinition(1, "World", 0, 100, energyReward: 3);
+        True(new SpinService().TryExecuteSpin(state, new[] { "Energy", "Energy", "Chest" }, world, out var outcome));
+        Equal(SpinOutcomeType.Energy, outcome!.Type);
+        Equal(3, state.Energy);
+    }),
     ("spin service resolves authoritative world reward configuration", () => {
         var state = new PlayerGameState(energy: 2);
         var world = new WorldDefinition(1, "World", 0, 500, energyReward: 2, rewardMultiplier: 1.5);
