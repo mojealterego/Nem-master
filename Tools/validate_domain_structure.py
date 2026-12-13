@@ -84,12 +84,14 @@ def main() -> int:
     if test_program.is_file():
         test_text = test_program.read_text(encoding="utf-8")
         cases = re.findall(r'^\s*\(".*?", \(\) =>', test_text, flags=re.MULTILINE)
-        require(len(cases) >= 65, f"Expected at least 65 domain test cases, found {len(cases)}")
+        require(len(cases) >= 68, f"Expected at least 68 domain test cases, found {len(cases)}")
         source_invariants = (
             "MidpointRounding.ToEven",
             "rewardsAreConsistent",
             "MinimumCoinReward",
             "MinimumJackpotReward",
+            "MinimumEffectiveSpinReward",
+            "GetEffectiveSpinReward",
         )
         for invariant in source_invariants:
             require(invariant in source, f"Missing critical domain source invariant: {invariant}")
@@ -111,6 +113,9 @@ def main() -> int:
             "null world catalog source is rejected",
             "null world entry is rejected",
             "spin resolution snapshots source symbols once",
+            "effective spin reward enforces gameplay floor for zero base reward",
+            "effective spin reward enforces gameplay floor after multiplier scaling",
+            "effective spin reward preserves scaled value above gameplay floor",
         )
         for invariant in test_invariants:
             require(invariant in test_text, f"Missing critical domain test invariant: {invariant}")
