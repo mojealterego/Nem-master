@@ -12,7 +12,7 @@ Project: `src/NewMaster.Domain/NewMaster.Domain.csproj` (.NET 8).
 - Saturating coin and energy grants.
 - Coin spending with insufficient-funds protection.
 - Energy consumption.
-- World definitions, validated catalog and reward multiplier with decimal precision and saturating overflow.
+- World definitions, validated catalog, raw reward scaling with decimal precision and saturating overflow, and an effective spin base reward that preserves Unity's 100-coin gameplay floor.
 - Next-world unlock, exact cost deduction and village-level reset.
 
 The original Unity implementation remains intact. This domain package is the intended server-side source of truth for the Telegram game API. Unity code is not yet wired to this package; that integration is intentionally deferred until an explicit compatibility adapter can be tested in the Unity Editor.
@@ -32,6 +32,7 @@ The extracted domain adds boundary validation for malformed slot arrays, empty s
 
 - Unity's `WorldRuleService` clamps a runtime multiplier below `0.1`; the extracted `WorldDefinition` rejects a multiplier below `0.1`, as well as NaN and infinity. Unity's serialized asset field is annotated with `[Min(0.1f)]`, but server-side data import must still validate this invariant explicitly.
 - Unity scales a `long` reward through `double`; the extracted domain uses `decimal` multiplication and midpoint-to-even rounding to preserve integer precision above `2^53`. This intentionally hardens extreme numeric inputs and is not claimed to be bit-for-bit equivalent for malformed configuration or extreme floating-point edge cases.
+- `GetScaledSpinReward()` returns the raw scaled value. `GetEffectiveSpinReward()` applies the same minimum base reward of 100 coins that `GameEngine.SpinRoutine()` applies before calling `SpinRules.Resolve()`. Server spin orchestration must use the effective method for a resolved world, not the raw scaling method.
 - Before replacing the Unity implementation in a live save migration, run balance/catalog parity checks against every shipped world asset and explicitly resolve any multiplier below the domain minimum.
 
 ### Scope boundary for this roadmap item
@@ -47,7 +48,7 @@ Run locally with .NET 8:
 sh Tools/run_domain_tests.sh
 ```
 
-The test runner has no external NuGet dependencies and covers reward parity, malformed input, defensive copies and single-snapshot spin input handling, arithmetic overflow, economy bounds, energy consumption, world unlock, catalog integrity and constructor/configuration validation, exact large-integer reward scaling, midpoint-to-even rounding, extreme finite multiplier saturation and strict spin outcome payload invariants (65 test cases).
+The test runner has no external NuGet dependencies and covers reward parity, malformed input, defensive copies and single-snapshot spin input handling, arithmetic overflow, economy bounds, energy consumption, world unlock, catalog integrity and constructor/configuration validation, exact large-integer reward scaling, midpoint-to-even rounding, effective base-reward floor parity with the Unity game engine, extreme finite multiplier saturation and strict spin outcome payload invariants (68 test cases).
 
 ## Repository integrity follow-up
 
