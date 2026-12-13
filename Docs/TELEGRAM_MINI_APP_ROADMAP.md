@@ -50,7 +50,7 @@ Target architecture:
 |---|---|---|---|
 | NM-TG-01 | Repository and product audit | Baseline, current systems, missing production components and platform constraints documented | Complete |
 | NM-TG-02 | Telegram product/API specification | Screen map, user flows, API contracts, auth/session rules, domain ownership and threat model | Complete |
-| NM-TG-03 | Domain extraction | Deterministic game rules independent of Unity; unit tests retained/ported | Implemented — validation pending |
+| NM-TG-03 | Domain extraction | Deterministic game rules independent of Unity; unit tests retained/ported | Implemented — awaiting .NET 8 runtime and Unity Editor validation |
 | NM-TG-04 | Telegram Mini App client shell | React/TypeScript app, Telegram SDK bootstrap, theme/safe-area, EN/PL, UI state model | Not started |
 | NM-TG-05 | Telegram bot and secure authentication | Bot launch/menu/deep links; server-side initData HMAC + freshness validation; replay protections | Not started |
 | NM-TG-06 | API and persistence | ASP.NET Core API, PostgreSQL schema/migrations, ledger, idempotency, concurrency and outbox | Not started |
