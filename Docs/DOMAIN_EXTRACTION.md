@@ -46,4 +46,13 @@ This source repair is not a substitute for a Unity Editor compile. Unity Editor 
 
 ## Validation boundary
 
+The repository is public. GitHub documents standard GitHub-hosted runner usage in public repositories as free; therefore private-repository included-minute exhaustion is not a sufficient explanation for these failures. The exact pre-run rejection reason remains unverified because the available GitHub API connection does not expose the job annotation payload.
+
+Affected attempts observed on 2026-12-12:
+- Domain Validation: `49029053582`, job `150808414620`, runner label `ubuntu-slim`.
+- Repository Validation: `49029154033`, job `150808736970`, runner label `ubuntu-latest`.
+- Android Build: `49029154077`, job `150808737284`, runner label `ubuntu-latest`.
+
+All three failed with `runner_id=0`, empty runner name and zero steps. Do not infer a C# or workflow-step failure from these results. The repository owner must inspect the run Summary/Annotations and account-level Actions settings or contact GitHub Support if no actionable annotation is present.
+
 The execution environment used for this repository change did not have the .NET SDK installed. The domain suite is committed and wired into a .NET 8 GitHub Actions workflow, but the latest workflow attempts were terminated before job startup: GitHub reported runner_id=0 and returned no job steps/logs. This is an execution-infrastructure failure, not evidence that the C# tests passed or failed. The domain suite has **not** been executed here. Do not mark the runtime build or test suite as passed until a real .NET 8 run reports success. Unity Editor compilation and Play Mode validation are also still pending.
