@@ -46,6 +46,13 @@ This source repair is not a substitute for a Unity Editor compile. Unity Editor 
 
 ## Validation boundary
 
+A minimal control workflow was added at `.github/workflows/runner-allocation-probe.yml`. It requests only `ubuntu-latest`, runs one `echo` command, performs no checkout and installs no tooling. Its first run on 2026-12-13:
+- Run: `49057430479`
+- Job: `150900817104`
+- Result: failure after approximately two seconds, `runner_id=0`, empty runner name, zero steps and no job logs.
+
+This control reproduces the same pre-run failure without .NET, Unity, repository checkout or third-party actions. Together with failed `ubuntu-latest` jobs in Repository Validation and Android Build, it establishes that the current blocker is hosted-runner allocation or account/repository Actions policy, not the domain test command. The specific policy or infrastructure cause is not available in the exposed API response.
+
 The repository is public. GitHub documents standard GitHub-hosted runner usage in public repositories as free; therefore private-repository included-minute exhaustion is not a sufficient explanation for these failures. The exact pre-run rejection reason remains unverified because the available GitHub API connection does not expose the job annotation payload.
 
 Affected attempts observed on 2026-12-12:
