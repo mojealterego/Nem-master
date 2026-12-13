@@ -45,6 +45,13 @@ def main() -> int:
         except ET.ParseError as exc:
             ERRORS.append(f"Invalid test project XML: {exc}")
 
+    malformed_header_sample = "using System;\\\\nusing NewMaster.Core;"
+    valid_header_sample = "using System;\\nusing NewMaster.Core;"
+    require(re.search(r";\\\\n(?:using|namespace)\\b", malformed_header_sample) is not None,
+            "C# header scanner must detect a literal backslash-n sequence")
+    require(re.search(r";\\\\n(?:using|namespace)\\b", valid_header_sample) is None,
+            "C# header scanner must accept a real line break")
+
     # Catch literal escaped newlines that corrupt C# using/namespace headers.
     # This scans source roots, not generated build output.
     for source_root in (ROOT / "Assets", ROOT / "src", ROOT / "tests"):
