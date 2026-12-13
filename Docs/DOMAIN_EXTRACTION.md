@@ -76,6 +76,8 @@ Owner-side follow-up required to restore CI:
 2. Open each probe run's **Summary / Annotations** for the pre-job rejection message.
 3. If policy settings are correct and no useful annotation is present, contact GitHub Support with the runner-probe run `49057741235` and jobs `150901811594`, `150901811726`, `150901811797`, plus domain run `49057621693` / job `150901431156`.
 
+GitHub's current documentation adds one important account-level check: if the UI explicitly reports that Actions is disabled for this repository or user, changing the repository's action allow-list may not restore it; GitHub directs the owner to Support for review. The repository connector used for this work cannot inspect account/repository Actions settings or run annotations, so the exact policy remains unverified. See [GitHub Actions repository settings](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository).
+
 References: https://www.githubstatus.com/ ; https://docs.github.com/en/actions/concepts/billing-and-usage
 
 
