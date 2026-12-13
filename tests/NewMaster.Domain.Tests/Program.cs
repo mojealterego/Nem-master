@@ -146,7 +146,74 @@ var tests = new (string Name, Action Run)[]
     ("world catalog returns null for unknown world", () => Equal<WorldDefinition?>(null, new WorldCatalog(Array.Empty<WorldDefinition>()).Find(1))),
     ("null state is rejected by economy", () => Throws<ArgumentNullException>(() => new EconomyService().GrantCoins(null!, 1))),
     ("null state is rejected by progression", () => Throws<ArgumentNullException>(() => new ProgressionService().TryUnlockNextWorld(null!, new WorldCatalog(Array.Empty<WorldDefinition>())))),
-    ("negative base spin reward is safely clamped", () => Equal(250L, SpinRules.Resolve(new[] { "Coin", "Coin", "Chest" }, -50).Coins))
+    ("negative base spin reward is safely clamped", () => Equal(250L, SpinRules.Resolve(new[] { "Coin", "Coin", "Chest" }, -50).Coins)),
+    ("spin service consumes energy and grants coin reward", () => {
+        var state = new PlayerGameState(coins: 10, energy: 2);
+        True(new SpinService().TryExecuteSpin(state, new[] { "Coin", "Coin", "Chest" }, 500, 1, out var outcome));
+        Equal(SpinOutcomeType.Coins, outcome!.Type);
+        Equal(510L, state.Coins);
+        Equal(1, state.Energy);
+    }),
+    ("spin service applies jackpot reward", () => {
+        var state = new PlayerGameState(energy: 2);
+        True(new SpinService().TryExecuteSpin(state, new[] { "Crown", "Crown", "Crown" }, 500, 1, out var outcome));
+        Equal(SpinOutcomeType.Jackpot, outcome!.Type);
+        Equal(2500L, state.Coins);
+        Equal(1, state.Energy);
+    }),
+    ("spin service applies energy reward after consuming spin energy", () => {
+        var state = new PlayerGameState(energy: 2);
+        True(new SpinService().TryExecuteSpin(state, new[] { "Energy", "Energy", "Chest" }, 100, 3, out var outcome));
+        Equal(SpinOutcomeType.Energy, outcome!.Type);
+        Equal(4, state.Energy);
+    }),
+    ("spin service applies village progress", () => {
+        var state = new PlayerGameState(energy: 2, currentVillageLevel: 4);
+        True(new SpinService().TryExecuteSpin(state, new[] { "Hammer", "Hammer", "Chest" }, 100, 1, out var outcome));
+        Equal(SpinOutcomeType.VillageProgress, outcome!.Type);
+        Equal(5, state.CurrentVillageLevel);
+        Equal(1, state.Energy);
+    }),
+    ("spin service consumes energy when no reward is resolved", () => {
+        var state = new PlayerGameState(coins: 50, energy: 2, currentVillageLevel: 4);
+        True(new SpinService().TryExecuteSpin(state, new[] { "Coin", "Chest", "Hammer" }, 100, 1, out var outcome));
+        Equal(SpinOutcomeType.Nothing, outcome!.Type);
+        Equal(50L, state.Coins);
+        Equal(2, state.Energy);
+        Equal(4, state.CurrentVillageLevel);
+    }),
+    ("spin service leaves state unchanged when energy is unavailable", () => {
+        var state = new PlayerGameState(coins: 50, energy: 0, currentVillageLevel: 4);
+        False(new SpinService().TryExecuteSpin(state, new[] { "Coin", "Coin", "Chest" }, 500, 1, out var outcome));
+        Equal<SpinOutcome?>(null, outcome);
+        Equal(50L, state.Coins);
+        Equal(0, state.Energy);
+        Equal(4, state.CurrentVillageLevel);
+    }),
+    ("spin service validates symbols before consuming energy", () => {
+        var state = new PlayerGameState(energy: 2);
+        Throws<ArgumentException>(() => new SpinService().TryExecuteSpin(state, new[] { "Coin" }, 500, 1, out _));
+        Equal(2, state.Energy);
+    }),
+    ("spin service validates energy reward before consuming energy", () => {
+        var state = new PlayerGameState(energy: 2);
+        Throws<ArgumentOutOfRangeException>(() => new SpinService().TryExecuteSpin(state, new[] { "Coin", "Coin", "Chest" }, 500, -1, out _));
+        Equal(2, state.Energy);
+    }),
+    ("spin service saturates coin grant without overflow", () => {
+        var state = new PlayerGameState(coins: long.MaxValue - 10, energy: 2);
+        True(new SpinService().TryExecuteSpin(state, new[] { "Coin", "Coin", "Chest" }, 500, 1, out _));
+        Equal(long.MaxValue, state.Coins);
+        Equal(1, state.Energy);
+    }),
+    ("spin service saturates village progress without overflow", () => {
+        var state = new PlayerGameState(energy: 2, currentVillageLevel: int.MaxValue);
+        True(new SpinService().TryExecuteSpin(state, new[] { "Hammer", "Hammer", "Chest" }, 100, 1, out _));
+        Equal(int.MaxValue, state.CurrentVillageLevel);
+        Equal(1, state.Energy);
+    }),
+    ("spin service rejects null state before resolving input", () => Throws<ArgumentNullException>(() =>
+        new SpinService().TryExecuteSpin(null!, new[] { "Coin", "Coin", "Chest" }, 500, 1, out _)))
 };
 
 var failures = new List<string>();
