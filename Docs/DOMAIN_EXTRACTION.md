@@ -89,3 +89,13 @@ Affected attempts observed on 2026-12-12:
 All three failed with `runner_id=0`, empty runner name and zero steps. Do not infer a C# or workflow-step failure from these results. The repository owner must inspect the run Summary/Annotations and account-level Actions settings or contact GitHub Support if no actionable annotation is present.
 
 The execution environment used for this repository change did not have the .NET SDK installed. The domain suite is committed and wired into a .NET 8 GitHub Actions workflow, but the latest workflow attempts were terminated before job startup: GitHub reported runner_id=0 and returned no job steps/logs. This is an execution-infrastructure failure, not evidence that the C# tests passed or failed. The domain suite has **not** been executed here. Do not mark the runtime build or test suite as passed until a real .NET 8 run reports success. Unity Editor compilation and Play Mode validation are also still pending.
+
+## Validation update — 2026-12-13
+
+- Added `WorldDefinition.GetEffectiveSpinReward()` to preserve the minimum 100-coin base spin reward applied by `GameEngine.SpinRoutine()`. `GetScaledSpinReward()` remains available for the raw multiplier result.
+- Added three regression cases for the zero-reward floor, a low multiplier and a scaled value above the floor. The dependency-free harness now declares 68 test cases; the structural validator requires all 68 and checks the new effective-reward invariant.
+- Reviewed the current source/project wiring through the repository API: both projects target .NET 8, both treat compiler warnings as errors, the test project references the domain project, and the test script runs the structural validator before `dotnet run --configuration Release`. This was a source inspection, not execution of the validator or C# tests.
+- Domain Validation was triggered by code commits: runs `49094049323`, `49094053398` and `49094057729`. All failed before any job step. A controlled retry of the latest domain job produced job `151017758266`; its step list was empty and GitHub returned no downloadable job log.
+- The current working environment has no .NET SDK/compiler and cannot resolve the external hosts required to install one. No C# runtime test or Unity Editor compile/Play Mode run is claimed.
+
+**NM-TG-03 remains implemented but not accepted as complete.** The remaining acceptance gates are an actual .NET 8 Release build with all 68 tests passing and Unity Editor compile/EditMode/PlayMode compatibility validation. Hosted-runner startup must first be restored, or a .NET 8 + Unity Editor environment must be made available.
