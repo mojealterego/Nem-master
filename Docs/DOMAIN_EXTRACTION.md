@@ -57,6 +57,15 @@ The probe was expanded to all three standard hosted operating systems. Run `4905
 - `macos-latest`: job `150901811797`, runner_id `0`, zero steps.
 
 This control reproduces the same pre-run failure without .NET, Unity, repository checkout or third-party actions. Together with failed `ubuntu-latest` jobs in Repository Validation and Android Build, it establishes that the current blocker is hosted-runner allocation or account/repository Actions policy, not the domain test command. The specific policy or infrastructure cause is not available in the exposed API response.
+At the time of this check, GitHub Status reported Actions as operational and no incident for 2026-12-13. GitHub documents standard hosted runners as free and unlimited for public repositories. These observations make a public-repository minute quota or a declared platform incident unlikely explanations, but do not rule out an account/repository Actions policy restriction or an unreported provisioning fault.
+
+Owner-side follow-up required to restore CI:
+1. Open repository **Settings → Actions → General** and confirm hosted GitHub Actions are permitted for the repository.
+2. Open each probe run's **Summary / Annotations** for the pre-job rejection message.
+3. If policy settings are correct and no useful annotation is present, contact GitHub Support with the runner-probe run `49057741235` and jobs `150901811594`, `150901811726`, `150901811797`, plus domain run `49057621693` / job `150901431156`.
+
+References: https://www.githubstatus.com/ ; https://docs.github.com/en/actions/concepts/billing-and-usage
+
 
 The repository is public. GitHub documents standard GitHub-hosted runner usage in public repositories as free; therefore private-repository included-minute exhaustion is not a sufficient explanation for these failures. The exact pre-run rejection reason remains unverified because the available GitHub API connection does not expose the job annotation payload.
 
