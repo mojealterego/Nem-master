@@ -10,11 +10,33 @@ on:
 permissions: {}
 
 jobs:
-  probe:
+  ubuntu:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - name: Confirm hosted runner assignment
+        run: |
+          echo "runner-assigned"
+          echo "runner=$RUNNER_NAME"
+          echo "os=$RUNNER_OS"
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm hosted runner assignment
+        shell: pwsh
+        run: |
+          Write-Output "runner-assigned"
+          Write-Output "runner=$env:RUNNER_NAME"
+          Write-Output "os=$env:RUNNER_OS"
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm hosted runner assignment
+        shell: bash
         run: |
           echo "runner-assigned"
           echo "runner=$RUNNER_NAME"
