@@ -28,6 +28,17 @@ The spin reward rules preserve the existing `Assets/Scripts/Core/SpinRules.cs` b
 
 The extracted domain adds boundary validation for malformed slot arrays, empty symbols and negative energy reward configuration. Valid existing gameplay outcomes remain unchanged.
 
+### Numerical compatibility boundary
+
+- Unity's `WorldRuleService` clamps a runtime multiplier below `0.1`; the extracted `WorldDefinition` rejects a multiplier below `0.1`, as well as NaN and infinity. Unity's serialized asset field is annotated with `[Min(0.1f)]`, but server-side data import must still validate this invariant explicitly.
+- Unity scales a `long` reward through `double`; the extracted domain uses `decimal` multiplication and midpoint-to-even rounding to preserve integer precision above `2^53`. This intentionally hardens extreme numeric inputs and is not claimed to be bit-for-bit equivalent for malformed configuration or extreme floating-point edge cases.
+- Before replacing the Unity implementation in a live save migration, run balance/catalog parity checks against every shipped world asset and explicitly resolve any multiplier below the domain minimum.
+
+### Scope boundary for this roadmap item
+
+NM-TG-03 extracts the deterministic foundation required for core spins, economy, world reward scaling and world unlock. Village construction/defense, raids/counter-attacks and collections are tracked under NM-TG-08; guild/social and LiveOps rules are tracked under NM-TG-09. Those later modules are not claimed as extracted by this package.
+
+
 ## Tests
 
 Run locally with .NET 8:
