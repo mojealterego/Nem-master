@@ -49,7 +49,7 @@ Run locally with .NET 8:
 sh Tools/run_domain_tests.sh
 ```
 
-The test runner has no external NuGet dependencies and covers reward parity, malformed input, defensive copies and single-snapshot spin input handling, arithmetic overflow, economy bounds, energy consumption, world unlock, catalog integrity and constructor/configuration validation, exact large-integer reward scaling, midpoint-to-even rounding, effective base-reward floor parity with the Unity game engine, extreme finite multiplier saturation and strict spin outcome payload invariants and atomic spin state transitions (79 test cases).
+The test runner has no external NuGet dependencies and covers reward parity, malformed input, defensive copies and single-snapshot spin input handling, arithmetic overflow, economy bounds, energy consumption, world unlock, catalog integrity and constructor/configuration validation, exact large-integer reward scaling, midpoint-to-even rounding, effective base-reward floor parity with the Unity game engine, extreme finite multiplier saturation and strict spin outcome payload invariants and atomic spin state transitions (80 test cases).
 
 ## Repository integrity follow-up
 
@@ -106,4 +106,4 @@ The execution environment used for this repository change did not have the .NET 
 
 ## Spin execution boundary
 
-`SpinService.TryExecuteSpin()` is the domain-level state transition for a single spin. It validates/resolves symbols and reward configuration before spending energy, returns `false` without changing state when energy is unavailable, and applies the outcome using saturating economy/progression operations. The method is an in-memory domain operation; the Telegram API layer must wrap the corresponding persistent command in a database transaction with idempotency and concurrency control during NM-TG-06/07.
+`SpinService.TryExecuteSpin()` is the domain-level state transition for a single spin. It validates/resolves symbols and reward configuration before spending energy, returns `false` without changing state when energy is unavailable, and applies the outcome using saturating economy/progression operations. The method is an in-memory domain operation; the Telegram API layer must wrap the corresponding persistent command in a database transaction with idempotency and concurrency control during NM-TG-06/07. Slot values must come from a server-controlled RNG and reward parameters must come from the authoritative server world catalog; never accept either from an untrusted Mini App client.
