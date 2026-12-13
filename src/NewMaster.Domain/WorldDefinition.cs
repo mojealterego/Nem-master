@@ -33,6 +33,8 @@ public sealed record WorldDefinition
         RewardMultiplier = rewardMultiplier;
     }
 
+    public const long MinimumEffectiveSpinReward = 100L;
+
     public long GetScaledSpinReward()
     {
         if (BaseSpinReward == 0)
@@ -52,4 +54,7 @@ public sealed record WorldDefinition
             return long.MaxValue;
         }
     }
+
+    public long GetEffectiveSpinReward() =>
+        Math.Max(MinimumEffectiveSpinReward, GetScaledSpinReward());
 }
