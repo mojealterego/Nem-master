@@ -12,6 +12,24 @@ public sealed class SpinService
     public bool TryExecuteSpin(
         PlayerGameState state,
         IReadOnlyList<string> slots,
+        WorldDefinition world,
+        out SpinOutcome? outcome)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(world);
+        outcome = null;
+
+        return TryExecuteSpin(
+            state,
+            slots,
+            world.GetEffectiveSpinReward(),
+            world.EnergyReward,
+            out outcome);
+    }
+
+    public bool TryExecuteSpin(
+        PlayerGameState state,
+        IReadOnlyList<string> slots,
         long baseReward,
         int energyReward,
         out SpinOutcome? outcome)
