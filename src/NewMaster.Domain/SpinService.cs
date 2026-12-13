@@ -19,7 +19,7 @@ public sealed class SpinService
         ArgumentNullException.ThrowIfNull(state);
         outcome = null;
 
-        // Resolve and validate all player-supplied/configured inputs before mutating state.
+        // Resolve and validate all inputs before mutating player state.
         var resolved = SpinRules.Resolve(slots, baseReward, energyReward);
 
         if (!_economy.TryConsumeEnergy(state))
