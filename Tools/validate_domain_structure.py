@@ -85,8 +85,34 @@ def main() -> int:
         test_text = test_program.read_text(encoding="utf-8")
         cases = re.findall(r'^\s*\(".*?", \(\) =>', test_text, flags=re.MULTILINE)
         require(len(cases) >= 65, f"Expected at least 65 domain test cases, found {len(cases)}")
-        for invariant in ("long.MaxValue", "int.MaxValue", "ArgumentException", "TryConsumeEnergy",
-                          "TryUnlockNextWorld", "outcome copies supplied slots", "9_007_199_254_740_993L", "MidpointRounding.ToEven", "double.MaxValue", "rewardsAreConsistent", "unknown spin outcome type", "coin outcome cannot mix reward channels", "MinimumCoinReward", "MinimumJackpotReward", "jackpot outcome enforces minimum reward", "null outcome slots are rejected", "blank outcome symbol is rejected", "null world catalog source is rejected", "null world entry is rejected", "spin resolution snapshots source symbols once"):
+        source_invariants = (
+            "MidpointRounding.ToEven",
+            "rewardsAreConsistent",
+            "MinimumCoinReward",
+            "MinimumJackpotReward",
+        )
+        for invariant in source_invariants:
+            require(invariant in source, f"Missing critical domain source invariant: {invariant}")
+
+        test_invariants = (
+            "long.MaxValue",
+            "int.MaxValue",
+            "ArgumentException",
+            "TryConsumeEnergy",
+            "TryUnlockNextWorld",
+            "outcome copies supplied slots",
+            "9_007_199_254_740_993L",
+            "double.MaxValue",
+            "unknown spin outcome type",
+            "coin outcome cannot mix reward channels",
+            "jackpot outcome enforces minimum reward",
+            "null outcome slots are rejected",
+            "blank outcome symbol is rejected",
+            "null world catalog source is rejected",
+            "null world entry is rejected",
+            "spin resolution snapshots source symbols once",
+        )
+        for invariant in test_invariants:
             require(invariant in test_text, f"Missing critical domain test invariant: {invariant}")
 
     gitignore = ROOT / ".gitignore"
