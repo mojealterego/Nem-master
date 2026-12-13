@@ -9,6 +9,7 @@ Project: `src/NewMaster.Domain/NewMaster.Domain.csproj` (.NET 8).
 ## Extracted rules
 
 - Spin outcome classification for jackpot, coin pair, energy pair, hammer pair and no reward.
+- Atomic in-memory spin execution: validate and resolve before mutation, consume one energy, then apply the resolved reward to coins, energy or village progression.
 - Saturating coin and energy grants.
 - Coin spending with insufficient-funds protection.
 - Energy consumption.
@@ -48,7 +49,7 @@ Run locally with .NET 8:
 sh Tools/run_domain_tests.sh
 ```
 
-The test runner has no external NuGet dependencies and covers reward parity, malformed input, defensive copies and single-snapshot spin input handling, arithmetic overflow, economy bounds, energy consumption, world unlock, catalog integrity and constructor/configuration validation, exact large-integer reward scaling, midpoint-to-even rounding, effective base-reward floor parity with the Unity game engine, extreme finite multiplier saturation and strict spin outcome payload invariants (68 test cases).
+The test runner has no external NuGet dependencies and covers reward parity, malformed input, defensive copies and single-snapshot spin input handling, arithmetic overflow, economy bounds, energy consumption, world unlock, catalog integrity and constructor/configuration validation, exact large-integer reward scaling, midpoint-to-even rounding, effective base-reward floor parity with the Unity game engine, extreme finite multiplier saturation and strict spin outcome payload invariants and atomic spin state transitions (79 test cases).
 
 ## Repository integrity follow-up
 
@@ -101,3 +102,8 @@ The execution environment used for this repository change did not have the .NET 
 - The current working environment has no .NET SDK/compiler and cannot resolve the external hosts required to install one. No C# runtime test or Unity Editor compile/Play Mode run is claimed.
 
 **NM-TG-03 remains implemented but not accepted as complete.** The remaining acceptance gates are an actual .NET 8 Release build with all 68 tests passing and Unity Editor compile/EditMode/PlayMode compatibility validation. Hosted-runner startup must first be restored, or a .NET 8 + Unity Editor environment must be made available.
+
+
+## Spin execution boundary
+
+`SpinService.TryExecuteSpin()` is the domain-level state transition for a single spin. It validates/resolves symbols and reward configuration before spending energy, returns `false` without changing state when energy is unavailable, and applies the outcome using saturating economy/progression operations. The method is an in-memory domain operation; the Telegram API layer must wrap the corresponding persistent command in a database transaction with idempotency and concurrency control during NM-TG-06/07.
