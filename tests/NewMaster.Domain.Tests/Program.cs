@@ -224,6 +224,33 @@ var tests = new (string Name, Action Run)[]
         Equal(SpinOutcomeType.Energy, outcome!.Type);
         Equal(3, state.Energy);
     }),
+    ("spin service selects the authoritative world for the player's current world", () => {
+        var state = new PlayerGameState(energy: 1, currentWorldId: 2);
+        var catalog = new WorldCatalog(new[] {
+            new WorldDefinition(1, "First", 0, 100),
+            new WorldDefinition(2, "Second", 0, 800, energyReward: 2, rewardMultiplier: 2)
+        });
+        True(new SpinService().TryExecuteSpin(state, new[] { "Coin", "Coin", "Chest" }, catalog, out var outcome));
+        Equal(SpinOutcomeType.Coins, outcome!.Type);
+        Equal(1600L, outcome.Coins);
+        Equal(1, state.Energy);
+    }),
+    ("spin service does not consume energy when the current world is missing", () => {
+        var state = new PlayerGameState(coins: 25, energy: 2, currentWorldId: 3);
+        var catalog = new WorldCatalog(new[] {
+            new WorldDefinition(1, "First", 0, 100),
+            new WorldDefinition(2, "Second", 0, 200)
+        });
+        False(new SpinService().TryExecuteSpin(state, new[] { "Coin", "Coin", "Chest" }, catalog, out var outcome));
+        Equal<SpinOutcome?>(null, outcome);
+        Equal(25L, state.Coins);
+        Equal(2, state.Energy);
+    }),
+    ("spin service rejects null catalog before consuming energy", () => {
+        var state = new PlayerGameState(energy: 2);
+        Throws<ArgumentNullException>(() => new SpinService().TryExecuteSpin(state, new[] { "Coin", "Coin", "Chest" }, null!, out _));
+        Equal(2, state.Energy);
+    }),
     ("spin service resolves authoritative world reward configuration", () => {
         var state = new PlayerGameState(energy: 2);
         var world = new WorldDefinition(1, "World", 0, 500, energyReward: 2, rewardMultiplier: 1.5);
