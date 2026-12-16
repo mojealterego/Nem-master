@@ -84,7 +84,7 @@ def main() -> int:
     if test_program.is_file():
         test_text = test_program.read_text(encoding="utf-8")
         cases = re.findall(r'^\s*\(".*?", \(\) =>', test_text, flags=re.MULTILINE)
-        require(len(cases) >= 83, f"Expected at least 83 domain test cases, found {len(cases)}")
+        require(len(cases) >= 86, f"Expected at least 86 domain test cases, found {len(cases)}")
         source_invariants = (
             "MidpointRounding.ToEven",
             "rewardsAreConsistent",
@@ -93,6 +93,7 @@ def main() -> int:
             "MinimumEffectiveSpinReward",
             "GetEffectiveSpinReward",
             "TryExecuteSpin",
+            "catalog.Find(state.CurrentWorldId)",
         )
         for invariant in source_invariants:
             require(invariant in source, f"Missing critical domain source invariant: {invariant}")
@@ -127,6 +128,9 @@ def main() -> int:
             "spin service validates energy reward before consuming energy",
             "spin service saturates coin grant without overflow",
             "spin service saturates village progress without overflow",
+            "spin service selects the authoritative world for the player's current world",
+            "spin service does not consume energy when the current world is missing",
+            "spin service rejects null catalog before consuming energy",
             "spin service uses authoritative world energy reward configuration",
             "spin service resolves authoritative world reward configuration",
             "spin service rejects null world before consuming energy",
